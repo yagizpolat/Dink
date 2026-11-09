@@ -132,6 +132,7 @@ public static class MutfakNotKur
         KurGiris(kok);
         KurDaire11(kok);
         KurIzTelefon(kok);
+        KurIzDugme(kok);
     }
 
     /// <summary>M5: apartman giriş kapısı (kilitli, menteşeli kanat), ardındaki hol ışığı ve zil paneli.</summary>
@@ -402,5 +403,50 @@ public static class MutfakNotKur
             kp.arraySize = kp.arraySize + 1; kp.GetArrayElementAtIndex(kp.arraySize - 1).objectReferenceValue = parilti;
             sp.ApplyModifiedPropertiesWithoutUndo();
         }
+    }
+
+    /// <summary>Kardeş izi 3: hafıza mutfağında Zeynep'in sandalyesinin dibinde ayının kopan gözü (siyah düğme + iplik).</summary>
+    static void KurIzDugme(GameObject kok)
+    {
+        var eski = kok.transform.Find("Iz_Dugme");
+        if (eski != null) Object.DestroyImmediate(eski.gameObject);
+        const string Mat = "Assets/_Project/Materials/HafizaMarket/";
+        var dm = AssetDatabase.LoadAssetAtPath<Material>(Mat + "HM_Iz_Dugme.mat");
+        if (dm == null) { dm = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(dm, Mat + "HM_Iz_Dugme.mat"); }
+        dm.SetColor("_BaseColor", new Color(0.02f, 0.02f, 0.025f)); dm.SetFloat("_Smoothness", 0.85f);
+        EditorUtility.SetDirty(dm);
+        var im = AssetDatabase.LoadAssetAtPath<Material>(Mat + "HM_Iz_Iplik.mat");
+        if (im == null) { im = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(im, Mat + "HM_Iz_Iplik.mat"); }
+        im.SetColor("_BaseColor", new Color(0.36f, 0.24f, 0.14f)); im.SetFloat("_Smoothness", 0.1f);
+        EditorUtility.SetDirty(im);
+
+        var kokD = new GameObject("Iz_Dugme");
+        kokD.transform.SetParent(kok.transform, false);
+        kokD.transform.SetPositionAndRotation(new Vector3(25.72f, 0f, 5.86f), Quaternion.Euler(0f, 35f, 0f));
+        var bc = kokD.AddComponent<BoxCollider>();
+        bc.center = new Vector3(0.01f, 0.012f, 0f); bc.size = new Vector3(0.08f, 0.03f, 0.06f);
+        var dugme = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        dugme.name = "Goz";
+        Object.DestroyImmediate(dugme.GetComponent<Collider>());
+        dugme.transform.SetParent(kokD.transform, false);
+        dugme.transform.localPosition = new Vector3(0f, 0.004f, 0f);
+        dugme.transform.localScale = new Vector3(0.04f, 0.005f, 0.04f);
+        dugme.GetComponent<MeshRenderer>().sharedMaterial = dm;
+        foreach (var (pos, rot, boy) in new[] { (new Vector3(0.022f, 0.0015f, 0.004f), 70f, 0.03f), (new Vector3(0.045f, 0.0015f, -0.006f), 120f, 0.025f) })
+        {
+            var ip = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            ip.name = "Iplik";
+            Object.DestroyImmediate(ip.GetComponent<Collider>());
+            ip.transform.SetParent(kokD.transform, false);
+            ip.transform.localPosition = pos;
+            ip.transform.localRotation = Quaternion.Euler(0f, rot, 90f);
+            ip.transform.localScale = new Vector3(0.0018f, boy * 0.5f, 0.0018f);
+            ip.GetComponent<MeshRenderer>().sharedMaterial = im;
+        }
+        var iz = kokD.AddComponent<SisterTrace>();
+        var si = new SerializedObject(iz);
+        si.FindProperty("traceId").intValue = 3;
+        si.FindProperty("reach").floatValue = 2.2f;
+        si.ApplyModifiedPropertiesWithoutUndo();
     }
 }
