@@ -247,6 +247,7 @@ public static class MutfakNotKur
             if (t != null) Object.DestroyImmediate(t.gameObject);
         }
         foreach (var g in kok.GetComponents<Daire11Giris>()) Object.DestroyImmediate(g);
+        foreach (var k in kok.GetComponents<KahvaltiAnisi>()) Object.DestroyImmediate(k);
         var km = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Models/HafizaMarket/HafizaD11Kapi.fbx");
         if (km == null) { Debug.LogWarning("HafizaD11Kapi.fbx yok: Blender aktarımını çalıştır."); return; }
         var mentese = new GameObject("D11Kapi_Mentese").transform;        // Blender (19.55, 25.275, 2.84)
@@ -332,5 +333,14 @@ public static class MutfakNotKur
         kp.GetArrayElementAtIndex(0).objectReferenceValue = sabah;
         kp.GetArrayElementAtIndex(1).objectReferenceValue = dolgu;
         sg.ApplyModifiedPropertiesWithoutUndo();
+
+        // M9: kahvaltı anısı (boş sandalyeden tek cümle)
+        var ka = kok.AddComponent<KahvaltiAnisi>();
+        var sk = new SerializedObject(ka);
+        sk.FindProperty("entry").objectReferenceValue = giris;
+        if (oy != null) sk.FindProperty("player").objectReferenceValue = oy.transform;
+        sk.FindProperty("voice").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Zeynep/ComeHomeEarly_A.mp3");
+        sk.FindProperty("sun").objectReferenceValue = sabah;
+        sk.ApplyModifiedPropertiesWithoutUndo();
     }
 }
