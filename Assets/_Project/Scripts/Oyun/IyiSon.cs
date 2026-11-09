@@ -37,6 +37,10 @@ public class IyiSon : MonoBehaviour
         yield return new WaitForSeconds(watchSeconds);
         PlayerControls.SetEnabled(false);
 
+        // liderlik tablosu iyi sona varış süresini ölçer (kötü sonda süre işlemeye devam eder)
+        if (LeaderboardManager.instance != null && LeaderboardManager.instance.IsTimerRunning)
+            LeaderboardManager.instance.StopTimerAndSaveScore();
+
         // tek karede kesme: görüntü ve bütün sesler
         SetBlack(1f);
         float volume = AudioListener.volume;              // oyuncunun ana ses ayarı; geri verilir
