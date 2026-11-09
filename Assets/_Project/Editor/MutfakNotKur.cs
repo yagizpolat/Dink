@@ -131,6 +131,7 @@ public static class MutfakNotKur
         kl.ApplyModifiedPropertiesWithoutUndo();
         KurGiris(kok);
         KurDaire11(kok);
+        KurIzTelefon(kok);
     }
 
     /// <summary>M5: apartman giriş kapısı (kilitli, menteşeli kanat), ardındaki hol ışığı ve zil paneli.</summary>
@@ -342,5 +343,64 @@ public static class MutfakNotKur
         sk.FindProperty("voice").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Zeynep/ComeHomeEarly_A.mp3");
         sk.FindProperty("sun").objectReferenceValue = sabah;
         sk.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    /// <summary>Kardeş izi 4: karşı kaldırımda düşmüş telefon (kilit ekranı yanık, alınabilir; SisterTrace id 4).</summary>
+    static void KurIzTelefon(GameObject kok)
+    {
+        var eski = kok.transform.Find("Iz_Telefon");
+        if (eski != null) Object.DestroyImmediate(eski.gameObject);
+        const string Mat = "Assets/_Project/Materials/HafizaMarket/";
+        var gm = AssetDatabase.LoadAssetAtPath<Material>(Mat + "HM_Iz_TelefonGovde.mat");
+        if (gm == null) { gm = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(gm, Mat + "HM_Iz_TelefonGovde.mat"); }
+        gm.SetColor("_BaseColor", new Color(0.05f, 0.05f, 0.06f)); gm.SetFloat("_Smoothness", 0.7f); gm.SetFloat("_Metallic", 0.3f);
+        EditorUtility.SetDirty(gm);
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Textures/HafizaMarket/HM_Iz_TelefonEkran.png");
+        var em = AssetDatabase.LoadAssetAtPath<Material>(Mat + "HM_Iz_TelefonEkran.mat");
+        if (em == null) { em = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(em, Mat + "HM_Iz_TelefonEkran.mat"); }
+        em.SetTexture("_BaseMap", tex); em.SetColor("_BaseColor", Color.white); em.SetFloat("_Smoothness", 0.85f);
+        em.EnableKeyword("_EMISSION"); em.SetTexture("_EmissionMap", tex); em.SetColor("_EmissionColor", Color.white * 1.1f);
+        em.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        EditorUtility.SetDirty(em);
+
+        var kokT = new GameObject("Iz_Telefon");
+        kokT.transform.SetParent(kok.transform, false);
+        kokT.transform.SetPositionAndRotation(new Vector3(24.6f, 0.125f, 18.55f), Quaternion.Euler(0f, 22f, 0f));
+        var bc = kokT.AddComponent<BoxCollider>();
+        bc.center = new Vector3(0f, 0.005f, 0f); bc.size = new Vector3(0.09f, 0.03f, 0.17f);
+        var govde = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        govde.name = "Govde";
+        Object.DestroyImmediate(govde.GetComponent<Collider>());
+        govde.transform.SetParent(kokT.transform, false);
+        govde.transform.localPosition = new Vector3(0f, 0.0045f, 0f);
+        govde.transform.localScale = new Vector3(0.075f, 0.009f, 0.155f);
+        govde.GetComponent<MeshRenderer>().sharedMaterial = gm;
+        var ekran = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        ekran.name = "Ekran";
+        Object.DestroyImmediate(ekran.GetComponent<Collider>());
+        ekran.transform.SetParent(kokT.transform, false);
+        ekran.transform.localPosition = new Vector3(0f, 0.0092f, 0f);
+        ekran.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        ekran.transform.localScale = new Vector3(0.068f, 0.145f, 1f);
+        var er = ekran.GetComponent<MeshRenderer>();
+        er.sharedMaterial = em; er.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var parilti = new GameObject("EkranIsigi").AddComponent<Light>();
+        parilti.transform.SetParent(kokT.transform, false);
+        parilti.transform.localPosition = new Vector3(0f, 0.12f, 0f);
+        parilti.type = LightType.Point; parilti.range = 0.8f; parilti.intensity = 0.35f;
+        parilti.color = new Color(0.6f, 0.62f, 0.85f); parilti.shadows = LightShadows.None;
+        var iz = kokT.AddComponent<SisterTrace>();
+        var si = new SerializedObject(iz);
+        si.FindProperty("traceId").intValue = 4;
+        si.FindProperty("revealLight").objectReferenceValue = parilti;
+        si.ApplyModifiedPropertiesWithoutUndo();
+        // ekran ışığı PencereGecis inişinde sönmesin
+        var pg = kok.GetComponent<PencereGecis>();
+        if (pg != null)
+        {
+            var sp = new SerializedObject(pg); var kp = sp.FindProperty("keepLights");
+            kp.arraySize = kp.arraySize + 1; kp.GetArrayElementAtIndex(kp.arraySize - 1).objectReferenceValue = parilti;
+            sp.ApplyModifiedPropertiesWithoutUndo();
+        }
     }
 }
