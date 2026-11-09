@@ -134,6 +134,7 @@ public static class MutfakNotKur
         KurIzTelefon(kok);
         KurIzDugme(kok);
         KurIzOkulKagidi(kok);
+        KurIzYildiz(kok);
     }
 
     /// <summary>M5: apartman giriş kapısı (kilitli, menteşeli kanat), ardındaki hol ışığı ve zil paneli.</summary>
@@ -482,6 +483,62 @@ public static class MutfakNotKur
         var iz = kokK.AddComponent<SisterTrace>();
         var si = new SerializedObject(iz);
         si.FindProperty("traceId").intValue = 2;
+        si.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    /// <summary>Kardeş izi 1: depo duvarında prize takılı yıldız gece lambası (aydınlıkta fark edilmez).</summary>
+    static void KurIzYildiz(GameObject kok)
+    {
+        var eski = kok.transform.Find("Iz_YildizLamba");
+        if (eski != null) Object.DestroyImmediate(eski.gameObject);
+        const string Mat = "Assets/_Project/Materials/HafizaMarket/";
+        const string TexYol = "Assets/_Project/Textures/HafizaMarket/HM_Iz_YildizLamba.png";
+        var ti = (TextureImporter)AssetImporter.GetAtPath(TexYol);
+        ti.alphaIsTransparency = true; ti.SaveAndReimport();
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(TexYol);
+        var ym = AssetDatabase.LoadAssetAtPath<Material>(Mat + "HM_Iz_Yildiz.mat");
+        if (ym == null) { ym = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(ym, Mat + "HM_Iz_Yildiz.mat"); }
+        ym.SetTexture("_BaseMap", tex);
+        ym.SetFloat("_AlphaClip", 1f); ym.SetFloat("_Cutoff", 0.5f); ym.EnableKeyword("_ALPHATEST_ON"); ym.renderQueue = 2450;
+        ym.EnableKeyword("_EMISSION"); ym.SetTexture("_EmissionMap", tex); ym.SetColor("_EmissionColor", new Color(1f, 0.8f, 0.45f) * 0.45f); ym.SetColor("_BaseColor", new Color(0.8f, 0.8f, 0.8f));
+        ym.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        EditorUtility.SetDirty(ym);
+        var pm = AssetDatabase.LoadAssetAtPath<Material>(Mat + "HM_Iz_Priz.mat");
+        if (pm == null) { pm = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(pm, Mat + "HM_Iz_Priz.mat"); }
+        pm.SetColor("_BaseColor", new Color(0.86f, 0.85f, 0.8f)); pm.SetFloat("_Smoothness", 0.4f);
+        EditorUtility.SetDirty(pm);
+
+        var kokY = new GameObject("Iz_YildizLamba");
+        kokY.transform.SetParent(kok.transform, false);
+        kokY.transform.SetPositionAndRotation(new Vector3(7.8f, 0.32f, 0.755f), Quaternion.identity);
+        var bc = kokY.AddComponent<BoxCollider>();
+        bc.center = new Vector3(0f, 0f, 0.03f); bc.size = new Vector3(0.13f, 0.14f, 0.06f);
+        var priz = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        priz.name = "Priz";
+        Object.DestroyImmediate(priz.GetComponent<Collider>());
+        priz.transform.SetParent(kokY.transform, false);
+        priz.transform.localPosition = new Vector3(0f, 0f, 0.008f);
+        priz.transform.localScale = new Vector3(0.08f, 0.08f, 0.016f);
+        priz.GetComponent<MeshRenderer>().sharedMaterial = pm;
+        var yildiz = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        yildiz.name = "Yildiz";
+        Object.DestroyImmediate(yildiz.GetComponent<Collider>());
+        yildiz.transform.SetParent(kokY.transform, false);
+        yildiz.transform.localPosition = new Vector3(0f, 0f, 0.03f);
+        yildiz.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);   // koridora (+z) bakar
+        yildiz.transform.localScale = new Vector3(0.11f, 0.11f, 1f);
+        var yr = yildiz.GetComponent<MeshRenderer>();
+        yr.sharedMaterial = ym; yr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var isik = new GameObject("YildizIsigi").AddComponent<Light>();
+        isik.transform.SetParent(kokY.transform, false);
+        isik.transform.localPosition = new Vector3(0f, 0.05f, 0.3f);
+        isik.type = LightType.Point; isik.range = 1.2f; isik.intensity = 0.3f;
+        isik.color = new Color(1f, 0.78f, 0.42f); isik.shadows = LightShadows.None;
+        var iz = kokY.AddComponent<SisterTrace>();
+        var si = new SerializedObject(iz);
+        si.FindProperty("traceId").intValue = 1;
+        si.FindProperty("reach").floatValue = 2.0f;
+        si.FindProperty("revealLight").objectReferenceValue = isik;
         si.ApplyModifiedPropertiesWithoutUndo();
     }
 }
