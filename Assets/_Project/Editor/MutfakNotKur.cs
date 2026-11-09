@@ -254,6 +254,9 @@ public static class MutfakNotKur
         foreach (var g in kok.GetComponents<Daire11Giris>()) Object.DestroyImmediate(g);
         foreach (var k in kok.GetComponents<KahvaltiAnisi>()) Object.DestroyImmediate(k);
         foreach (var k in kok.GetComponents<SonKarari>()) Object.DestroyImmediate(k);
+        foreach (var k in kok.GetComponents<IyiSon>()) Object.DestroyImmediate(k);
+        { var eg = kok.transform.Find("D11_GeceIsigi"); if (eg != null) Object.DestroyImmediate(eg.gameObject); }
+        { var eg = kok.transform.Find("D11_GeceDolgu"); if (eg != null) Object.DestroyImmediate(eg.gameObject); }
         var km = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Models/HafizaMarket/HafizaD11Kapi.fbx");
         if (km == null) { Debug.LogWarning("HafizaD11Kapi.fbx yok: Blender aktarımını çalıştır."); return; }
         var mentese = new GameObject("D11Kapi_Mentese").transform;        // Blender (19.55, 25.275, 2.84)
@@ -358,6 +361,34 @@ public static class MutfakNotKur
         ml.GetArrayElementAtIndex(1).objectReferenceValue = dolgu;
         ss.FindProperty("sky").objectReferenceValue = gok.GetComponent<MeshRenderer>();
         ss.ApplyModifiedPropertiesWithoutUndo();
+
+        // İyi son: kesme, karanlık, sessizlik; açılınca gece ve saat 23:43
+        var gece = new GameObject("D11_GeceIsigi").AddComponent<Light>();
+        gece.transform.SetParent(kok.transform, false);
+        gece.transform.SetPositionAndRotation(new Vector3(20.8f, 4.6f, 32.2f), Quaternion.Euler(28f, 180f, 0f));
+        gece.type = LightType.Spot; gece.spotAngle = 100f; gece.range = 10f; gece.intensity = 9f;
+        gece.color = new Color(0.55f, 0.62f, 0.85f); gece.shadows = LightShadows.Soft; gece.enabled = false;
+        var iyi = kok.AddComponent<IyiSon>();
+        var si2 = new SerializedObject(iyi);
+        si2.FindProperty("decision").objectReferenceValue = son;
+        if (oy != null) si2.FindProperty("player").objectReferenceValue = oy.transform;
+        var ml2 = si2.FindProperty("morningLights"); ml2.arraySize = 2;
+        ml2.GetArrayElementAtIndex(0).objectReferenceValue = sabah;
+        ml2.GetArrayElementAtIndex(1).objectReferenceValue = dolgu;
+        si2.FindProperty("sky").objectReferenceValue = gok.GetComponent<MeshRenderer>();
+        si2.FindProperty("clock").objectReferenceValue = saat.GetComponent<MeshRenderer>();
+        si2.FindProperty("nightClock").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Textures/HafizaMarket/HM_D11_SaatGece_Renk.png");
+        si2.FindProperty("nightLight").objectReferenceValue = gece;
+        var geceDolgu = new GameObject("D11_GeceDolgu").AddComponent<Light>();
+        geceDolgu.transform.SetParent(kok.transform, false);
+        geceDolgu.transform.position = new Vector3(19.4f, 4.6f, 30.2f);
+        geceDolgu.type = LightType.Point; geceDolgu.range = 5.5f; geceDolgu.intensity = 2.4f;
+        geceDolgu.color = new Color(0.6f, 0.66f, 0.85f); geceDolgu.shadows = LightShadows.None; geceDolgu.enabled = false;
+        si2.FindProperty("nightFill").objectReferenceValue = geceDolgu;
+        si2.ApplyModifiedPropertiesWithoutUndo();
+        // Daire11Giris inişte gece ışığını söndürmesin
+        var kpG = sg.FindProperty("keepLights"); kpG.arraySize = 3; kpG.GetArrayElementAtIndex(2).objectReferenceValue = gece;
+        sg.ApplyModifiedPropertiesWithoutUndo();
     }
 
     /// <summary>Kardeş izi 4: karşı kaldırımda düşmüş telefon (kilit ekranı yanık, alınabilir; SisterTrace id 4).</summary>

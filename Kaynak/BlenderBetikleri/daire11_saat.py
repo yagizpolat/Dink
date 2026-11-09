@@ -1,9 +1,11 @@
 # Hafiza M7: Daire 11 mutfak duvar saati, 07:40 (oyunda saat ilk kez sabahi gosterir).
-# Calistir: python daire11_saat.py
+# Calistir: python daire11_saat.py  (iyi son icin: python daire11_saat.py gece -> 23:43)
 import math, os
 from PIL import Image, ImageDraw
 ROOT = r"C:\Kisisel Dosyalarim\ozel\Oyun Gelistirme\Denemelik projelerim\Dink"
-OUT = os.path.join(ROOT, "Assets", "_Project", "Textures", "HafizaMarket", "HM_D11_Saat_Renk.png")
+import sys
+SAAT, DAK = (23, 43) if "gece" in sys.argv else (7, 40)
+OUT = os.path.join(ROOT, "Assets", "_Project", "Textures", "HafizaMarket", "HM_D11_SaatGece_Renk.png" if "gece" in sys.argv else "HM_D11_Saat_Renk.png")
 S = 512; C = S / 2
 im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
 d = ImageDraw.Draw(im)
@@ -15,7 +17,7 @@ for i in range(60):
 def el(aci, boy, kal):
     a = math.radians(aci)
     d.line((C - 26 * math.sin(a), C + 26 * math.cos(a), C + boy * math.sin(a), C - boy * math.cos(a)), fill=(20, 20, 20, 255), width=kal)
-el((7 + 40 / 60) * 30, 120, 16)                                         # akrep 07:40
-el(40 * 6, 185, 10)                                                     # yelkovan
+el(((SAAT % 12) + DAK / 60) * 30, 120, 16)                              # akrep
+el(DAK * 6, 185, 10)                                                    # yelkovan
 d.ellipse((C - 14, C - 14, C + 14, C + 14), fill=(20, 20, 20, 255))
 im.save(OUT); print("tamam", OUT)
