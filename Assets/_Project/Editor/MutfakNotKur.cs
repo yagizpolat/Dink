@@ -253,6 +253,7 @@ public static class MutfakNotKur
         }
         foreach (var g in kok.GetComponents<Daire11Giris>()) Object.DestroyImmediate(g);
         foreach (var k in kok.GetComponents<KahvaltiAnisi>()) Object.DestroyImmediate(k);
+        foreach (var k in kok.GetComponents<SonKarari>()) Object.DestroyImmediate(k);
         var km = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Models/HafizaMarket/HafizaD11Kapi.fbx");
         if (km == null) { Debug.LogWarning("HafizaD11Kapi.fbx yok: Blender aktarımını çalıştır."); return; }
         var mentese = new GameObject("D11Kapi_Mentese").transform;        // Blender (19.55, 25.275, 2.84)
@@ -347,6 +348,16 @@ public static class MutfakNotKur
         sk.FindProperty("voice").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Zeynep/ComeHomeEarly_A.mp3");
         sk.FindProperty("sun").objectReferenceValue = sabah;
         sk.ApplyModifiedPropertiesWithoutUndo();
+
+        // Son: iz sayısına göre (kötü son: sabah söner, Prolog'dan döngü)
+        var son = kok.AddComponent<SonKarari>();
+        var ss = new SerializedObject(son);
+        ss.FindProperty("memory").objectReferenceValue = ka;
+        var ml = ss.FindProperty("morningLights"); ml.arraySize = 2;
+        ml.GetArrayElementAtIndex(0).objectReferenceValue = sabah;
+        ml.GetArrayElementAtIndex(1).objectReferenceValue = dolgu;
+        ss.FindProperty("sky").objectReferenceValue = gok.GetComponent<MeshRenderer>();
+        ss.ApplyModifiedPropertiesWithoutUndo();
     }
 
     /// <summary>Kardeş izi 4: karşı kaldırımda düşmüş telefon (kilit ekranı yanık, alınabilir; SisterTrace id 4).</summary>
