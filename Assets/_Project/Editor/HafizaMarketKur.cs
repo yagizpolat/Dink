@@ -419,7 +419,7 @@ public static class HafizaMarketKur
 
         // sınıf marketten ~29 m uzakta: çıkışsızlık yarıçapı onu kapsamalı
         var ne = Object.FindFirstObjectByType<MarketNoExit>();
-        if (ne != null) { var sn = new SerializedObject(ne); sn.FindProperty("escapeRadius").floatValue = 34f; sn.ApplyModifiedPropertiesWithoutUndo(); }
+        if (ne != null) { var sn = new SerializedObject(ne); sn.FindProperty("escapeRadius").floatValue = 48f; sn.ApplyModifiedPropertiesWithoutUndo(); }
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

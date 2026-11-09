@@ -130,6 +130,7 @@ public static class MutfakNotKur
         kl.FindProperty("keepLights").GetArrayElementAtIndex(2).objectReferenceValue = l3;
         kl.ApplyModifiedPropertiesWithoutUndo();
         KurGiris(kok);
+        KurDaire11(kok);
     }
 
     /// <summary>M5: apartman giriş kapısı (kilitli, menteşeli kanat), ardındaki hol ışığı ve zil paneli.</summary>
@@ -235,5 +236,100 @@ public static class MutfakNotKur
         no.transform.SetPositionAndRotation(new Vector3(20.0f, 4.42f, 25.14f), Quaternion.identity);
         no.transform.localScale = new Vector3(0.16f, 0.1f, 1f);
         no.GetComponent<MeshRenderer>().sharedMaterial = nm;
+    }
+
+    /// <summary>M7: Daire 11 kapısı (açık, itilince açılır), sabah ışığı, 07:40 saati; mutfağa girince kapı kapanır.</summary>
+    static void KurDaire11(GameObject kok)
+    {
+        foreach (var ad in new[] { "D11Kapi_Mentese", "D11Kapi", "D11_Saat", "D11_Sabah", "D11_SabahIsik", "D11_Dolgu" })
+        {
+            var t = kok.transform.Find(ad);
+            if (t != null) Object.DestroyImmediate(t.gameObject);
+        }
+        foreach (var g in kok.GetComponents<Daire11Giris>()) Object.DestroyImmediate(g);
+        var km = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Models/HafizaMarket/HafizaD11Kapi.fbx");
+        if (km == null) { Debug.LogWarning("HafizaD11Kapi.fbx yok: Blender aktarımını çalıştır."); return; }
+        var mentese = new GameObject("D11Kapi_Mentese").transform;        // Blender (19.55, 25.275, 2.84)
+        mentese.SetParent(kok.transform, false);
+        mentese.SetPositionAndRotation(new Vector3(19.55f, 2.84f, 25.275f), Quaternion.Euler(0f, 180f, 0f));
+        var kg = (GameObject)PrefabUtility.InstantiatePrefab(km, kok.scene);
+        kg.transform.SetParent(mentese, false); kg.transform.localPosition = Vector3.zero; kg.transform.localRotation = Quaternion.identity;
+        foreach (var r in kg.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            var ms = r.sharedMaterials;
+            for (int i = 0; i < ms.Length; i++)
+            {
+                if (ms[i] == null) continue;
+                string ad = ms[i].name.StartsWith("M_") ? ms[i].name.Substring(2) : ms[i].name;
+                var hm = AssetDatabase.LoadAssetAtPath<Material>($"Assets/_Project/Materials/HafizaMarket/HM_{ad}.mat");
+                if (hm != null) ms[i] = hm;
+            }
+            r.sharedMaterials = ms;
+            r.gameObject.AddComponent<BoxCollider>();
+        }
+        var oy = GameObject.Find("Oyuncu");
+        var tutucu = new GameObject("D11Kapi");
+        tutucu.transform.SetParent(kok.transform, false);
+        var ik = tutucu.AddComponent<ItmeKapi>();
+        var si = new SerializedObject(ik);
+        si.FindProperty("leaf").objectReferenceValue = mentese;
+        if (oy != null) si.FindProperty("player").objectReferenceValue = oy.transform;
+        si.FindProperty("pushPoint").vector3Value = new Vector3(20.0f, 0f, 24.7f);
+        si.FindProperty("openAngle").floatValue = -85f;
+        si.FindProperty("seconds").floatValue = 1.6f;
+        si.FindProperty("openSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Genel/Audios/Environment/Entrances/Door_Open_2.wav");
+        si.ApplyModifiedPropertiesWithoutUndo();
+
+        // pencerenin ardı: sabah gökyüzü
+        const string gokYol = "Assets/_Project/Materials/HafizaMarket/HM_D11_Sabah.mat";
+        var gm = AssetDatabase.LoadAssetAtPath<Material>(gokYol);
+        if (gm == null) { gm = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(gm, gokYol); }
+        gm.SetColor("_BaseColor", new Color(0.86f, 0.91f, 0.98f));
+        EditorUtility.SetDirty(gm);
+        var gok = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        gok.name = "D11_Sabah";
+        Object.DestroyImmediate(gok.GetComponent<Collider>());
+        gok.transform.SetParent(kok.transform, false);
+        gok.transform.SetPositionAndRotation(new Vector3(20.8f, 4.42f, 32.3f), Quaternion.identity);
+        gok.transform.localScale = new Vector3(3.2f, 1.9f, 1f);
+        gok.GetComponent<MeshRenderer>().sharedMaterial = gm;
+        var sabah = new GameObject("D11_SabahIsik").AddComponent<Light>();
+        sabah.transform.SetParent(kok.transform, false);
+        sabah.transform.SetPositionAndRotation(new Vector3(20.8f, 5.0f, 32.4f), Quaternion.Euler(32f, 180f, 0f));
+        sabah.type = LightType.Spot; sabah.spotAngle = 110f; sabah.range = 11f; sabah.intensity = 80f;
+        sabah.color = new Color(1f, 0.94f, 0.82f); sabah.shadows = LightShadows.Soft;
+        var dolgu = new GameObject("D11_Dolgu").AddComponent<Light>();
+        dolgu.transform.SetParent(kok.transform, false);
+        dolgu.transform.position = new Vector3(20.5f, 5.0f, 29.4f);
+        dolgu.type = LightType.Point; dolgu.range = 9f; dolgu.intensity = 11f;
+        dolgu.color = new Color(1f, 0.96f, 0.9f); dolgu.shadows = LightShadows.None;
+
+        // batı duvarında 07:40'ı gösteren saat
+        const string saatYol = "Assets/_Project/Materials/HafizaMarket/HM_D11_Saat.mat";
+        var sm = AssetDatabase.LoadAssetAtPath<Material>(saatYol);
+        if (sm == null) { sm = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(sm, saatYol); }
+        var st = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Textures/HafizaMarket/HM_D11_Saat_Renk.png");
+        sm.SetTexture("_BaseMap", st);
+        sm.SetFloat("_AlphaClip", 1f); sm.SetFloat("_Cutoff", 0.5f); sm.EnableKeyword("_ALPHATEST_ON");
+        sm.renderQueue = 2450; sm.SetFloat("_Smoothness", 0.35f);
+        EditorUtility.SetDirty(sm);
+        var saat = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        saat.name = "D11_Saat";
+        Object.DestroyImmediate(saat.GetComponent<Collider>());
+        saat.transform.SetParent(kok.transform, false);
+        saat.transform.SetPositionAndRotation(new Vector3(17.51f, 4.65f, 29.4f), Quaternion.Euler(0f, -90f, 0f));
+        saat.transform.localScale = new Vector3(0.34f, 0.34f, 1f);
+        saat.GetComponent<MeshRenderer>().sharedMaterial = sm;
+
+        var giris = kok.AddComponent<Daire11Giris>();
+        var sg = new SerializedObject(giris);
+        sg.FindProperty("door").objectReferenceValue = ik;
+        if (oy != null) sg.FindProperty("player").objectReferenceValue = oy.transform;
+        sg.FindProperty("soundAt").objectReferenceValue = mentese;
+        sg.FindProperty("closeSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Genel/Audios/Environment/Entrances/Door_Close_1.wav");
+        var kp = sg.FindProperty("keepLights"); kp.arraySize = 2;
+        kp.GetArrayElementAtIndex(0).objectReferenceValue = sabah;
+        kp.GetArrayElementAtIndex(1).objectReferenceValue = dolgu;
+        sg.ApplyModifiedPropertiesWithoutUndo();
     }
 }
