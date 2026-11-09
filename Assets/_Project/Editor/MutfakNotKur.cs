@@ -133,6 +133,7 @@ public static class MutfakNotKur
         KurDaire11(kok);
         KurIzTelefon(kok);
         KurIzDugme(kok);
+        KurIzOkulKagidi(kok);
     }
 
     /// <summary>M5: apartman giriş kapısı (kilitli, menteşeli kanat), ardındaki hol ışığı ve zil paneli.</summary>
@@ -447,6 +448,40 @@ public static class MutfakNotKur
         var si = new SerializedObject(iz);
         si.FindProperty("traceId").intValue = 3;
         si.FindProperty("reach").floatValue = 2.2f;
+        si.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    /// <summary>Kardeş izi 2: sınıfta ön sıranın üstünde Zeynep'in okul izin kâğıdı (veli: abisi).</summary>
+    static void KurIzOkulKagidi(GameObject kok)
+    {
+        var eski = kok.transform.Find("Iz_OkulKagidi");
+        if (eski != null) Object.DestroyImmediate(eski.gameObject);
+        const string TexYol = "Assets/_Project/Textures/HafizaMarket/HM_Iz_OkulKagidi.png";
+        var ti = (TextureImporter)AssetImporter.GetAtPath(TexYol);
+        ti.textureCompression = TextureImporterCompression.Uncompressed; ti.filterMode = FilterMode.Trilinear; ti.anisoLevel = 8; ti.mipMapBias = -1f;
+        ti.SaveAndReimport();
+        const string MatYol = "Assets/_Project/Materials/HafizaMarket/HM_Iz_OkulKagidi.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(MatYol);
+        if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, MatYol); }
+        m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TexYol)); m.SetFloat("_Smoothness", 0.08f);
+        EditorUtility.SetDirty(m);
+        var kokK = new GameObject("Iz_OkulKagidi");
+        kokK.transform.SetParent(kok.transform, false);
+        kokK.transform.SetPositionAndRotation(new Vector3(30.04f, 0.751f, 3.62f), Quaternion.Euler(0f, 80f, 0f));
+        var bc = kokK.AddComponent<BoxCollider>();
+        bc.center = new Vector3(0f, 0.01f, 0f); bc.size = new Vector3(0.17f, 0.02f, 0.23f);
+        var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        q.name = "Kagit";
+        Object.DestroyImmediate(q.GetComponent<Collider>());
+        q.transform.SetParent(kokK.transform, false);
+        q.transform.localPosition = new Vector3(0f, 0.001f, 0f);
+        q.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        q.transform.localScale = new Vector3(0.15f, 0.21f, 1f);
+        var r = q.GetComponent<MeshRenderer>();
+        r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var iz = kokK.AddComponent<SisterTrace>();
+        var si = new SerializedObject(iz);
+        si.FindProperty("traceId").intValue = 2;
         si.ApplyModifiedPropertiesWithoutUndo();
     }
 }
