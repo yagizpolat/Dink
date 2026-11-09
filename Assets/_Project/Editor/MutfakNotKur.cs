@@ -300,7 +300,7 @@ public static class MutfakNotKur
         sabah.color = new Color(1f, 0.94f, 0.82f); sabah.shadows = LightShadows.Soft;
         var dolgu = new GameObject("D11_Dolgu").AddComponent<Light>();
         dolgu.transform.SetParent(kok.transform, false);
-        dolgu.transform.position = new Vector3(20.5f, 5.0f, 29.4f);
+        dolgu.transform.position = new Vector3(20.5f, 4.3f, 29.4f);
         dolgu.type = LightType.Point; dolgu.range = 9f; dolgu.intensity = 11f;
         dolgu.color = new Color(1f, 0.96f, 0.9f); dolgu.shadows = LightShadows.None;
 
@@ -327,6 +327,7 @@ public static class MutfakNotKur
         if (oy != null) sg.FindProperty("player").objectReferenceValue = oy.transform;
         sg.FindProperty("soundAt").objectReferenceValue = mentese;
         sg.FindProperty("closeSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Genel/Audios/Environment/Entrances/Door_Close_1.wav");
+        sg.FindProperty("openSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Genel/Audios/Environment/Entrances/Door_Open_2.wav");
         var kp = sg.FindProperty("keepLights"); kp.arraySize = 2;
         kp.GetArrayElementAtIndex(0).objectReferenceValue = sabah;
         kp.GetArrayElementAtIndex(1).objectReferenceValue = dolgu;
