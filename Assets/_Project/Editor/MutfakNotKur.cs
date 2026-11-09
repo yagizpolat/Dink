@@ -135,6 +135,7 @@ public static class MutfakNotKur
         KurIzDugme(kok);
         KurIzOkulKagidi(kok);
         KurIzYildiz(kok);
+        KurIzCikolata(kok);
     }
 
     /// <summary>M5: apartman giriş kapısı (kilitli, menteşeli kanat), ardındaki hol ışığı ve zil paneli.</summary>
@@ -539,6 +540,35 @@ public static class MutfakNotKur
         si.FindProperty("traceId").intValue = 1;
         si.FindProperty("reach").floatValue = 2.0f;
         si.FindProperty("revealLight").objectReferenceValue = isik;
+        si.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    /// <summary>Kardeş izi 0: kasa tezgâhının ucunda kraft kâğıda sarılı, kardeşe ayrılmış çikolata ("for Z").</summary>
+    static void KurIzCikolata(GameObject kok)
+    {
+        var eski = kok.transform.Find("Iz_Cikolata");
+        if (eski != null) Object.DestroyImmediate(eski.gameObject);
+        const string Mat = "Assets/_Project/Materials/HafizaMarket/";
+        var cm = AssetDatabase.LoadAssetAtPath<Material>(Mat + "HM_Iz_Cikolata.mat");
+        if (cm == null) { cm = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(cm, Mat + "HM_Iz_Cikolata.mat"); }
+        cm.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Textures/HafizaMarket/HM_Iz_Cikolata.png"));
+        cm.SetFloat("_Smoothness", 0.12f);
+        EditorUtility.SetDirty(cm);
+        var kokC = new GameObject("Iz_Cikolata");
+        kokC.transform.SetParent(kok.transform, false);
+        kokC.transform.SetPositionAndRotation(new Vector3(5.0f, 0.97f, 0.66f), Quaternion.Euler(0f, 17f, 0f));
+        var bc = kokC.AddComponent<BoxCollider>();
+        bc.center = new Vector3(0f, 0.012f, 0f); bc.size = new Vector3(0.14f, 0.03f, 0.08f);
+        var paket = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        paket.name = "Paket";
+        Object.DestroyImmediate(paket.GetComponent<Collider>());
+        paket.transform.SetParent(kokC.transform, false);
+        paket.transform.localPosition = new Vector3(0f, 0.009f, 0f);
+        paket.transform.localScale = new Vector3(0.11f, 0.018f, 0.055f);
+        paket.GetComponent<MeshRenderer>().sharedMaterial = cm;
+        var iz = kokC.AddComponent<SisterTrace>();
+        var si = new SerializedObject(iz);
+        si.FindProperty("traceId").intValue = 0;
         si.ApplyModifiedPropertiesWithoutUndo();
     }
 }
