@@ -21,6 +21,7 @@ public class IyiSon : MonoBehaviour
     [SerializeField] private AudioClip tick;                  // saat tıkırtısı (gerçek kayıt; yoksa sessiz)
     [SerializeField] private Vector3 lookFrom = new Vector3(19.6f, 2.92f, 29.4f);
     [SerializeField] private float watchSeconds = 3f;
+    [SerializeField] private string nextScene = "Universite";  // büyümüş kardeşin sahnesi
 
     public event Action OnFinished;
     public bool Running { get; private set; }
@@ -72,6 +73,8 @@ public class IyiSon : MonoBehaviour
         yield return new WaitForSeconds(1.5f);
 
         if (OnFinished != null) OnFinished.Invoke();
+        else if (Application.CanStreamedLevelBeLoaded(nextScene))
+            UnityEngine.SceneManagement.SceneManager.LoadScene(nextScene);     // ekran zaten siyah
         else
         {
             DinkSave.ClearProgress();

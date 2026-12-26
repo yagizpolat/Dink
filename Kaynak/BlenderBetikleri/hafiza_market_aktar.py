@@ -64,10 +64,13 @@ def pisir(m, tur, dosya, renkli):
     nt.nodes.remove(t); bpy.data.images.remove(img)
 
 
-bilgi = {}
+# DINK_YALNIZ=M_D11_ gibi bir on ek verilirse yalniz o malzemeler pisirilir (digerlerinin dokulari ve bilgisi oldugu gibi kalir)
+YALNIZ = os.environ.get("DINK_YALNIZ", "")
+BILGI_YOL = os.path.join(MDL, "HafizaMarket_bilgi.json")
+bilgi = json.load(open(BILGI_YOL)).get("malzeme", {}) if YALNIZ and os.path.exists(BILGI_YOL) else {}
 mats = sorted({m for o in s.objects if o.type == "MESH" and o.name != "PisirDuzlem" and o.visible_get() and o.name != "Bosluk_Zemin" for m in o.data.materials if m}, key=lambda m: m.name)
 for m in mats:
-    if m.name in OZEL:
+    if m.name in OZEL or (YALNIZ and not m.name.startswith(YALNIZ)):
         continue
     duz.data.materials.clear(); duz.data.materials.append(m)
     b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -93,7 +96,7 @@ for o in s.objects:
         L = o.data
         isiklar.append({"ad": o.name, "tur": L.type, "konum": list(o.matrix_world.translation), "yon": list(o.matrix_world.to_3x3() @ __import__("mathutils").Vector((0, 0, -1))),
                         "guc": L.energy, "renk": list(L.color), "boy": [getattr(L, "size", 0), getattr(L, "size_y", 0)], "golge": L.use_shadow})
-json.dump({"malzeme": bilgi, "isik": isiklar}, open(os.path.join(MDL, "HafizaMarket_bilgi.json"), "w"), indent=1)
+json.dump({"malzeme": bilgi, "isik": isiklar}, open(BILGI_YOL, "w"), indent=1)
 
 # Taşınabilir makarnalar (P2): koli içindekiler + rafın boş bölmesindeki hedef yerler ayrı FBX'te, her biri kendi nesnesi.
 # Unity'de koli makarnaları alınır, hedef yerler (Raf_*) görünmez başlar ve sırayla dolar.

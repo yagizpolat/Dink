@@ -10,7 +10,7 @@ YK0, YK1, YM1 = YA + 0.15, 27.6, 31.6  # koridor basi, mutfak basi, mutfak arka 
 XM0, XM1, H = 17.5, 23.5, 2.6
 PX0, PX1 = 19.6, 22.0                 # sabah penceresi
 
-for o in [o for o in col.objects if o.name.startswith(("Daire11_", "D11Kapi_"))]:
+for o in [o for o in col.objects if o.name.startswith(("Daire11_", "D11Kapi_")) and not o.name.startswith("D11Masa_")]:
     bpy.data.objects.remove(o, do_unlink=True)
 for n in ("Sokak_D11_Kanat", "Sokak_D11_Kol", "Sokak_Hol_DuvarArka"):
     o = bpy.data.objects.get(n)
@@ -76,16 +76,5 @@ kutu("Daire11_Denizlik", (PX0 - 0.05, YM1 - 0.2, ZL + 0.92), (PX1 + 0.05, YM1, Z
 kutu("Daire11_Tezgah", (XM1 - 0.6, YK1 + 0.4, ZL), (XM1, YM1 - 0.3, ZL + 0.86), M_MASA, 1.0)
 kutu("Daire11_TezgahUst", (XM1 - 0.63, YK1 + 0.35, ZL + 0.86), (XM1, YM1 - 0.25, ZL + 0.9), "M_Tezgah_Ust", 1.0)
 kutu("Daire11_UstDolap", (XM1 - 0.35, YK1 + 0.4, ZL + 1.5), (XM1, YM1 - 0.3, ZL + 2.2), M_MASA, 1.0)
-# kahvalti masasi: normal boy (sabah: gercek, hafiza bozulmamis)
-MX0, MX1, MY0, MY1 = 19.4, 20.8, 29.0, 29.85
-kutu("Daire11_MasaUst", (MX0, MY0, ZL + 0.72), (MX1, MY1, ZL + 0.76), M_MASA, 1.0)
-for i, (x, y) in enumerate(((MX0 + 0.05, MY0 + 0.05), (MX1 - 0.1, MY0 + 0.05), (MX0 + 0.05, MY1 - 0.1), (MX1 - 0.1, MY1 - 0.1))):
-    kutu("Daire11_MasaAyak_%d" % i, (x, y, ZL), (x + 0.05, y + 0.05, ZL + 0.72), M_MASA, 1.0)
-# iki sandalye: biri masanin batisinda, biri dogusunda
-for ad, x0, sx in (("Bati", MX0 - 0.55, -1), ("Dogu", MX1 + 0.1, 1)):
-    kutu("Daire11_Sandalye%s_Oturak" % ad, (x0, 29.2, ZL + 0.43), (x0 + 0.45, 29.65, ZL + 0.47), M_MASA, 1.0)
-    bx = x0 if sx < 0 else x0 + 0.41
-    kutu("Daire11_Sandalye%s_Sirt" % ad, (bx, 29.2, ZL + 0.47), (bx + 0.04, 29.65, ZL + 0.95), M_MASA, 1.0)
-    for j, (ax, ay) in enumerate(((x0, 29.2), (x0 + 0.41, 29.2), (x0, 29.61), (x0 + 0.41, 29.61))):
-        kutu("Daire11_Sandalye%s_Ayak%d" % (ad, j), (ax, ay, ZL), (ax + 0.04, ay + 0.04, ZL + 0.43), M_MASA, 1.0)
+# kahvalti masasi + sandalyeler + sofra: hafiza_d11_masa.py (bu betikten sonra calistir)
 print("daire11 tamam")

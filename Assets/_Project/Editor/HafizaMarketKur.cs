@@ -26,6 +26,16 @@ public static class HafizaMarketKur
     {
         {"Aluminyum", 1}, {"Krom", 1}, {"Urun_Kapak", 1}, {"Urun_Teneke", 0.35f}
     };
+    // Varsayılan 0.35 yerine kendi parlaklığı olan yüzeyler (sırlı seramik, zeytin/reçel/çay, cilalı masa, ekmek/peynir)
+    static readonly Dictionary<string, float> Parlaklik = new Dictionary<string, float>
+    {
+        {"D11_Seramik", 0.8f}, {"D11_Parlak", 0.88f}, {"D11_Ahsap", 0.38f}, {"D11_Mat", 0.15f}
+    };
+    // Sabah spotu altında açık yüzeyler beyaza patlamasın diye taban rengi kısılır
+    static readonly Dictionary<string, float> Ton = new Dictionary<string, float>
+    {
+        {"D11_Seramik", 0.5f}, {"D11_Mat", 0.6f}, {"D11_Parlak", 0.75f}, {"D11_Ahsap", 0.85f}
+    };
     static readonly Dictionary<string, Color> Cam = new Dictionary<string, Color>
     {
         {"Cam", new Color(0.8f, 0.9f, 0.95f, 0.08f)}, {"Vitrin_Cam", new Color(0.8f, 0.9f, 0.95f, 0.08f)},
@@ -57,7 +67,7 @@ public static class HafizaMarketKur
 
             var renk = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Tex}HM_{ad}_Renk.png");
             m.SetTexture("_BaseMap", renk);
-            m.SetColor("_BaseColor", Color.white);
+            m.SetColor("_BaseColor", Ton.TryGetValue(ad, out var ton0) ? new Color(ton0, ton0, ton0, 1f) : Color.white);
             string nor = $"{Tex}HM_{ad}_Normal.png";
             if (File.Exists(nor))
             {
@@ -66,7 +76,7 @@ public static class HafizaMarketKur
                 m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(nor));
             }
             m.SetFloat("_Metallic", Metal.TryGetValue(ad, out var met) ? met : 0f);
-            m.SetFloat("_Smoothness", Metal.ContainsKey(ad) ? 0.6f : 0.35f);
+            m.SetFloat("_Smoothness", Parlaklik.TryGetValue(ad, out var par) ? par : Metal.ContainsKey(ad) ? 0.6f : 0.35f);
             m.SetFloat("_Surface", 0);
             m.SetFloat("_AlphaClip", ad == "Kapi_Etiketleri" ? 1 : 0);
             m.SetFloat("_Cutoff", 0.5f);
